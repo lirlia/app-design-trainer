@@ -1,0 +1,1291 @@
+[
+  {
+    "id": "req-001",
+    "module": "requirement_analysis",
+    "skill": "requirement_vs_assumption",
+    "difficulty": 1,
+    "type": "classification",
+    "domain": "access_request",
+    "title": "緊急付与の読み分け",
+    "scenario": "仕様:\n管理者は緊急時に上長承認を待たず、利用権限を付与できる。",
+    "prompt": "各文を分類してください。",
+    "categories": [
+      { "id": "confirmed_requirement", "label": "確定要件" },
+      { "id": "unknown", "label": "不明点" },
+      { "id": "design_decision", "label": "設計案" },
+      { "id": "future_requirement", "label": "将来要件" },
+      { "id": "not_derivable", "label": "仕様から判断不可" }
+    ],
+    "items": [
+      { "id": "a", "text": "管理者は上長承認を経由しない付与ができる", "correctCategory": "confirmed_requirement", "explanation": "仕様に直接書かれている内容です。" },
+      { "id": "b", "text": "緊急付与には利用期限が必要か確認する", "correctCategory": "unknown", "explanation": "緊急時の付与は確定していますが、期限の有無は未記載です。" },
+      { "id": "c", "text": "EmergencyGrantServiceを作る", "correctCategory": "design_decision", "explanation": "サービスを作るかどうかは実装上の案であり、要求そのものではありません。" },
+      { "id": "d", "text": "申請者が承認不要オプションを選択できる", "correctCategory": "not_derivable", "explanation": "操作主体は管理者であり、申請者のオプションとは読めません。" }
+    ],
+    "explanation": "仕様の主語、条件、結果を分けると、確定要件と推測を混ぜずに扱えます。",
+    "tags": ["requirements", "scope", "assumption"]
+  },
+  {
+    "id": "req-002",
+    "module": "requirement_analysis",
+    "skill": "confirmed_vs_unknown",
+    "difficulty": 1,
+    "type": "classification",
+    "domain": "meeting_room",
+    "title": "会議室キャンセルの確定範囲",
+    "scenario": "仕様:\n予約者は開始10分前まで会議室予約をキャンセルできる。キャンセルされた予約は一覧で取り消し済みとして表示する。",
+    "prompt": "各文を分類してください。",
+    "categories": [
+      { "id": "confirmed_requirement", "label": "確定要件" },
+      { "id": "unknown", "label": "不明点" },
+      { "id": "design_decision", "label": "設計案" },
+      { "id": "future_requirement", "label": "将来要件" },
+      { "id": "not_derivable", "label": "仕様から判断不可" }
+    ],
+    "items": [
+      { "id": "a", "text": "開始9分前のキャンセルはできない", "correctCategory": "confirmed_requirement", "explanation": "10分前までという境界から、9分前は不可と読めます。" },
+      { "id": "b", "text": "無断キャンセル回数を記録する", "correctCategory": "future_requirement", "explanation": "あり得る拡張ですが、この仕様にはありません。" },
+      { "id": "c", "text": "キャンセル理由を必須にするか確認する", "correctCategory": "unknown", "explanation": "理由の入力有無は仕様からは分かりません。" },
+      { "id": "d", "text": "statusにcancelledを追加する", "correctCategory": "design_decision", "explanation": "状態で表すのは自然ですが、データ表現の選択です。" }
+    ],
+    "explanation": "境界条件は要求として扱えますが、理由、通知、履歴などは仕様にない限り未確定です。",
+    "tags": ["requirements", "boundary", "meeting_room"]
+  },
+  {
+    "id": "req-003",
+    "module": "requirement_analysis",
+    "skill": "assumption_detection",
+    "difficulty": 1,
+    "type": "classification",
+    "domain": "subscription",
+    "title": "プラン変更の仮定",
+    "scenario": "仕様:\n契約者は次回更新日から適用されるプラン変更を予約できる。現在の請求期間中の料金は変更しない。",
+    "prompt": "各文を分類してください。",
+    "categories": [
+      { "id": "confirmed_requirement", "label": "確定要件" },
+      { "id": "unknown", "label": "不明点" },
+      { "id": "design_decision", "label": "設計案" },
+      { "id": "future_requirement", "label": "将来要件" },
+      { "id": "not_derivable", "label": "仕様から判断不可" }
+    ],
+    "items": [
+      { "id": "a", "text": "プラン変更は即時適用されない", "correctCategory": "confirmed_requirement", "explanation": "次回更新日から適用と明記されています。" },
+      { "id": "b", "text": "予約済み変更を取り消せるか確認する", "correctCategory": "unknown", "explanation": "予約後のキャンセル可否は未記載です。" },
+      { "id": "c", "text": "PlanChangeReservationテーブルを作る", "correctCategory": "design_decision", "explanation": "予約概念を永続化する案であり、実装判断です。" },
+      { "id": "d", "text": "年払いにも対応する", "correctCategory": "future_requirement", "explanation": "請求周期の種類はこの仕様では確定していません。" }
+    ],
+    "explanation": "適用日と請求期間は確定ですが、取り消し、複数予約、支払い周期は確認対象です。",
+    "tags": ["requirements", "subscription", "billing"]
+  },
+  {
+    "id": "req-004",
+    "module": "requirement_analysis",
+    "skill": "misread_detection",
+    "difficulty": 1,
+    "type": "single_choice",
+    "domain": "ec_order",
+    "title": "ギフト配送の読み違い",
+    "scenario": "仕様:\n注文者は配送先として自宅またはギフト先住所を指定できる。請求書は注文者の登録メールアドレスへ送る。",
+    "prompt": "仕様から読み違えている解釈を選んでください。",
+    "options": [
+      { "id": "a", "text": "配送先は注文者の自宅以外も指定できる", "correct": false, "explanation": "ギフト先住所を指定できるため、この解釈は仕様通りです。" },
+      { "id": "b", "text": "請求書は配送先住所に同梱される", "correct": true, "explanation": "請求書の送付先は注文者の登録メールであり、同梱とは書かれていません。" },
+      { "id": "c", "text": "注文者と受取人は別人になり得る", "correct": false, "explanation": "ギフト先住所があるため、別人の可能性は自然に読み取れます。" },
+      { "id": "d", "text": "配送先には少なくとも2種類の入力経路がある", "correct": false, "explanation": "自宅またはギフト先住所という選択肢があります。" }
+    ],
+    "explanation": "仕様の中で配送先と請求書送付先は別の関心事です。似た住所情報に引きずられないことが重要です。",
+    "tags": ["misread", "ec", "scope"]
+  },
+  {
+    "id": "req-005",
+    "module": "requirement_analysis",
+    "skill": "clarifying_questions",
+    "difficulty": 2,
+    "type": "multi_select",
+    "domain": "incident_management",
+    "title": "障害対応で先に確認すること",
+    "scenario": "仕様:\n重大インシデントが発生した場合、当番エンジニアへ通知し、対応状況をタイムラインへ記録する。",
+    "prompt": "実装前に重要度が高い確認事項を3つ選んでください。",
+    "maxSelections": 3,
+    "options": [
+      { "id": "a", "text": "重大インシデントの判定条件", "correct": true, "explanation": "通知や記録の開始条件なので最初に確認すべきです。" },
+      { "id": "b", "text": "当番エンジニアの決定方法", "correct": true, "explanation": "通知先を決めるルールが不明だと実装できません。" },
+      { "id": "c", "text": "タイムラインへ記録するイベントの粒度", "correct": true, "explanation": "記録対象と粒度はモデルとUIに影響します。" },
+      { "id": "d", "text": "将来Slack以外にも通知できるようにするか", "correct": false, "explanation": "通知先チャネルが未記載な段階では、先に現行要件を確認します。" },
+      { "id": "e", "text": "タイムラインをGraphQLで取得するか", "correct": false, "explanation": "API方式は設計案であり、確認事項としては優先度が低いです。" }
+    ],
+    "explanation": "開始条件、通知先、記録対象は要求の核です。技術方式や将来拡張はその後に判断します。",
+    "tags": ["unknown", "incident", "priority"]
+  },
+  {
+    "id": "req-006",
+    "module": "requirement_analysis",
+    "skill": "design_sequence",
+    "difficulty": 1,
+    "type": "ordering",
+    "domain": "generic",
+    "title": "設計開始の順序",
+    "scenario": "新しい申請機能の仕様を受け取りました。",
+    "prompt": "着手順として自然な順序に並べ替えてください。",
+    "steps": [
+      { "id": "table", "text": "テーブルを決める" },
+      { "id": "unknown", "text": "不明点を確認する" },
+      { "id": "concept", "text": "主要概念を整理する" },
+      { "id": "state", "text": "状態遷移を整理する" },
+      { "id": "api", "text": "APIを実装する" }
+    ],
+    "correctOrder": ["unknown", "concept", "state", "table", "api"],
+    "explanation": "要求の曖昧さと概念を先に扱うと、テーブルやAPIが要求の読み違いを固定化しにくくなります。",
+    "tags": ["sequence", "requirements", "process"]
+  },
+  {
+    "id": "req-007",
+    "module": "requirement_analysis",
+    "skill": "hidden_assumption",
+    "difficulty": 2,
+    "type": "single_choice",
+    "domain": "api_key",
+    "title": "APIキー更新の暗黙仮定",
+    "scenario": "仕様:\n利用者はAPIキーを再発行できる。再発行後、古いAPIキーは利用できない。",
+    "prompt": "仕様に書かれていない仮定を含む文を選んでください。",
+    "options": [
+      { "id": "a", "text": "再発行後は古いキーで認証できない", "correct": false, "explanation": "古いAPIキーは利用できないと明記されています。" },
+      { "id": "b", "text": "再発行操作は利用者が行える", "correct": false, "explanation": "利用者は再発行できると書かれています。" },
+      { "id": "c", "text": "古いキーは24時間だけ猶予期間を持つ", "correct": true, "explanation": "猶予期間は明記されていません。もっともらしい運用配慮ですが仮定です。" },
+      { "id": "d", "text": "再発行というイベントが存在する", "correct": false, "explanation": "操作として再発行が示されています。" }
+    ],
+    "explanation": "運用上ほしくなる猶予期間は、セキュリティ要件と衝突する可能性があるため確認が必要です。",
+    "tags": ["assumption", "api_key", "security"]
+  },
+  {
+    "id": "req-008",
+    "module": "requirement_analysis",
+    "skill": "confirmed_vs_future",
+    "difficulty": 2,
+    "type": "multi_select",
+    "domain": "payment",
+    "title": "決済仕様の確定要件",
+    "scenario": "仕様:\n注文確定時にクレジットカード決済を実行する。決済に失敗した注文は未確定のまま残し、利用者へ再試行を促す。",
+    "prompt": "確定要件だけを選んでください。",
+    "options": [
+      { "id": "a", "text": "注文確定時にカード決済を実行する", "correct": true, "explanation": "仕様に直接書かれています。" },
+      { "id": "b", "text": "決済失敗時も注文は確定済みになる", "correct": false, "explanation": "未確定のまま残すため反対です。" },
+      { "id": "c", "text": "利用者に再試行を促す", "correct": true, "explanation": "失敗時の振る舞いとして明記されています。" },
+      { "id": "d", "text": "PayPay決済にも対応する", "correct": false, "explanation": "カード以外の支払い手段は未記載です。" },
+      { "id": "e", "text": "決済失敗理由を分析画面へ出す", "correct": false, "explanation": "実務では有用ですが、今回の確定要件ではありません。" }
+    ],
+    "explanation": "決済手段、失敗時状態、利用者への再試行促しは確定しています。分析や追加決済手段は別要件です。",
+    "tags": ["payment", "requirements", "scope"]
+  },
+  {
+    "id": "req-009",
+    "module": "requirement_analysis",
+    "skill": "scope_classification",
+    "difficulty": 1,
+    "type": "classification",
+    "domain": "cloud_environment",
+    "title": "環境払い出しの整理",
+    "scenario": "仕様:\n開発者は検証用クラウド環境を申請できる。承認後、環境は7日間だけ利用でき、自動削除される。",
+    "prompt": "各文を分類してください。",
+    "categories": [
+      { "id": "confirmed_requirement", "label": "確定要件" },
+      { "id": "unknown", "label": "不明点" },
+      { "id": "design_decision", "label": "設計案" },
+      { "id": "future_requirement", "label": "将来要件" },
+      { "id": "not_derivable", "label": "仕様から判断不可" }
+    ],
+    "items": [
+      { "id": "a", "text": "環境には7日間の利用期限がある", "correctCategory": "confirmed_requirement", "explanation": "承認後7日間と明記されています。" },
+      { "id": "b", "text": "承認者が誰か確認する", "correctCategory": "unknown", "explanation": "承認後という語はありますが、承認者や承認条件は未記載です。" },
+      { "id": "c", "text": "削除処理はcronで実行する", "correctCategory": "design_decision", "explanation": "自動削除の実現方式です。" },
+      { "id": "d", "text": "本番環境も払い出せる", "correctCategory": "not_derivable", "explanation": "対象は検証用クラウド環境です。" }
+    ],
+    "explanation": "対象、期限、自動削除は確定しています。承認者や実現方式はまだ分離して扱います。",
+    "tags": ["cloud", "requirements", "lifecycle"]
+  },
+  {
+    "id": "req-010",
+    "module": "requirement_analysis",
+    "skill": "not_derivable",
+    "difficulty": 2,
+    "type": "single_choice",
+    "domain": "inventory",
+    "title": "在庫引当の判断不可",
+    "scenario": "仕様:\n注文確定時、商品の在庫を引き当てる。在庫が不足している場合、注文確定はできない。",
+    "prompt": "仕様だけでは判断できないものを選んでください。",
+    "options": [
+      { "id": "a", "text": "在庫不足なら注文確定できない", "correct": false, "explanation": "明示されています。" },
+      { "id": "b", "text": "注文確定時に在庫引当が発生する", "correct": false, "explanation": "明示されています。" },
+      { "id": "c", "text": "カート投入時点で在庫を仮押さえする", "correct": true, "explanation": "注文確定前の仮押さえは書かれていません。" },
+      { "id": "d", "text": "在庫数は注文確定可否に関係する", "correct": false, "explanation": "在庫不足時の不可から読み取れます。" }
+    ],
+    "explanation": "仮押さえはECでよくある論点ですが、ここでは注文確定時の引当だけが確定しています。",
+    "tags": ["inventory", "not_derivable", "requirements"]
+  },
+  {
+    "id": "req-011",
+    "module": "requirement_analysis",
+    "skill": "clarifying_questions",
+    "difficulty": 2,
+    "type": "multi_select",
+    "domain": "job_execution",
+    "title": "ジョブ再実行の確認事項",
+    "scenario": "仕様:\n失敗したバッチジョブは管理画面から再実行できる。再実行結果は元のジョブと関連付けて確認できる。",
+    "prompt": "重要度が高い確認事項を3つ選んでください。",
+    "maxSelections": 3,
+    "options": [
+      { "id": "a", "text": "再実行できる失敗状態の範囲", "correct": true, "explanation": "どの失敗を再実行可能にするかは状態設計に直結します。" },
+      { "id": "b", "text": "再実行時に入力パラメータを変更できるか", "correct": true, "explanation": "同一ジョブの再試行か新しい実行かを分ける重要な論点です。" },
+      { "id": "c", "text": "元ジョブとの関連をどう表示するか", "correct": true, "explanation": "結果確認の要件を満たすため、関連の粒度を確認します。" },
+      { "id": "d", "text": "ジョブ実行基盤をKubernetesにするか", "correct": false, "explanation": "基盤選定は要件確認の後の設計判断です。" },
+      { "id": "e", "text": "将来ジョブをDSLで定義するか", "correct": false, "explanation": "将来拡張であり、現時点の再実行要件ではありません。" }
+    ],
+    "explanation": "再実行の対象、入力、関連付けは、後から変更するとモデルや履歴の修正範囲が広がります。",
+    "tags": ["job", "unknown", "state"]
+  },
+  {
+    "id": "req-012",
+    "module": "requirement_analysis",
+    "skill": "analysis_sequence",
+    "difficulty": 2,
+    "type": "ordering",
+    "domain": "generic",
+    "title": "仕様読解の順序",
+    "scenario": "短い仕様を受け取り、実装前レビューを行います。",
+    "prompt": "レビューでの確認順に並べてください。",
+    "steps": [
+      { "id": "facts", "text": "明示されている要求を抜き出す" },
+      { "id": "terms", "text": "用語と主語をそろえる" },
+      { "id": "unknowns", "text": "不明点と仮定を分ける" },
+      { "id": "risks", "text": "設計上の論点を列挙する" },
+      { "id": "solution", "text": "解決案を比較する" }
+    ],
+    "correctOrder": ["facts", "terms", "unknowns", "risks", "solution"],
+    "explanation": "まず要求の事実をそろえ、用語を安定させてから、論点と設計案へ進みます。",
+    "tags": ["process", "requirements", "review"]
+  },
+  {
+    "id": "req-013",
+    "module": "requirement_analysis",
+    "skill": "requirement_vs_design",
+    "difficulty": 1,
+    "type": "classification",
+    "domain": "inventory",
+    "title": "在庫予約の要求と案",
+    "scenario": "仕様:\n入荷予定の商品は予約注文を受け付ける。入荷後、予約順に在庫を割り当てる。",
+    "prompt": "各文を分類してください。",
+    "categories": [
+      { "id": "confirmed_requirement", "label": "確定要件" },
+      { "id": "unknown", "label": "不明点" },
+      { "id": "design_decision", "label": "設計案" },
+      { "id": "future_requirement", "label": "将来要件" },
+      { "id": "not_derivable", "label": "仕様から判断不可" }
+    ],
+    "items": [
+      { "id": "a", "text": "予約順に在庫を割り当てる", "correctCategory": "confirmed_requirement", "explanation": "割当順序は明記されています。" },
+      { "id": "b", "text": "同時刻の予約順をどう決めるか確認する", "correctCategory": "unknown", "explanation": "同時刻や同順位の扱いは未記載です。" },
+      { "id": "c", "text": "予約キューをRedisで管理する", "correctCategory": "design_decision", "explanation": "キューは自然ですが、Redisは実装方式です。" },
+      { "id": "d", "text": "予約者へ入荷予定日変更を通知する", "correctCategory": "future_requirement", "explanation": "通知はあり得ますが今回の仕様にはありません。" }
+    ],
+    "explanation": "順序要件は確定していますが、同順位や通知など運用に関わる点は別途確認します。",
+    "tags": ["inventory", "ordering", "requirements"]
+  },
+  {
+    "id": "req-014",
+    "module": "requirement_analysis",
+    "skill": "over_assumption",
+    "difficulty": 2,
+    "type": "single_choice",
+    "domain": "approval",
+    "title": "二段階承認の混入",
+    "scenario": "仕様:\n経費申請は上長が承認または却下する。10万円以上の申請は経理確認後に支払処理へ進む。",
+    "prompt": "仕様にない内容を確定要件として扱っている文を選んでください。",
+    "options": [
+      { "id": "a", "text": "上長は承認または却下できる", "correct": false, "explanation": "明示されています。" },
+      { "id": "b", "text": "10万円以上は経理確認が必要である", "correct": false, "explanation": "経理確認後に進むため、確認が必要と読めます。" },
+      { "id": "c", "text": "10万円未満は経理確認が不要である", "correct": true, "explanation": "10万円以上の条件はありますが、未満の扱いは明示されていません。" },
+      { "id": "d", "text": "支払処理へ進む前に何らかの確認がある場合がある", "correct": false, "explanation": "10万円以上については経理確認が示されています。" }
+    ],
+    "explanation": "条件の片側が書かれていても、反対側の扱いは業務ルールとして確認が必要なことがあります。",
+    "tags": ["approval", "assumption", "boundary"]
+  },
+  {
+    "id": "req-015",
+    "module": "requirement_analysis",
+    "skill": "unknown_selection",
+    "difficulty": 2,
+    "type": "multi_select",
+    "domain": "ticket",
+    "title": "チケット譲渡の不明点",
+    "scenario": "仕様:\n購入者は未使用のチケットを別の利用者へ譲渡できる。譲渡後、元の購入者はそのチケットを利用できない。",
+    "prompt": "不明点として扱うべきものを選んでください。",
+    "options": [
+      { "id": "a", "text": "譲渡回数に上限があるか", "correct": true, "explanation": "譲渡可能とはありますが回数制限は未記載です。" },
+      { "id": "b", "text": "未使用チケットだけが譲渡対象である", "correct": false, "explanation": "明示された条件です。" },
+      { "id": "c", "text": "譲渡先が受諾する必要があるか", "correct": true, "explanation": "譲渡の成立条件は未記載です。" },
+      { "id": "d", "text": "譲渡後、元購入者は利用できない", "correct": false, "explanation": "明示されています。" },
+      { "id": "e", "text": "譲渡履歴を利用者に表示するか", "correct": true, "explanation": "履歴の保存や表示は未記載です。" }
+    ],
+    "explanation": "対象条件と譲渡後の効果は確定です。成立条件、回数、履歴は設計前に確認します。",
+    "tags": ["ticket", "unknown", "transfer"]
+  },
+  {
+    "id": "req-016",
+    "module": "requirement_analysis",
+    "skill": "scope_classification",
+    "difficulty": 1,
+    "type": "classification",
+    "domain": "game_currency",
+    "title": "ゲーム内通貨の範囲",
+    "scenario": "仕様:\nプレイヤーはミッション達成時にコインを獲得する。コインはショップでアイテム購入に使える。コイン残高が不足している場合は購入できない。",
+    "prompt": "各文を分類してください。",
+    "categories": [
+      { "id": "confirmed_requirement", "label": "確定要件" },
+      { "id": "unknown", "label": "不明点" },
+      { "id": "design_decision", "label": "設計案" },
+      { "id": "future_requirement", "label": "将来要件" },
+      { "id": "not_derivable", "label": "仕様から判断不可" }
+    ],
+    "items": [
+      { "id": "a", "text": "ミッション達成でコインを獲得する", "correctCategory": "confirmed_requirement", "explanation": "獲得条件として明記されています。" },
+      { "id": "b", "text": "コインに有効期限があるか確認する", "correctCategory": "unknown", "explanation": "残高や使用はありますが期限は未記載です。" },
+      { "id": "c", "text": "CoinWallet集約を作る", "correctCategory": "design_decision", "explanation": "残高管理のモデル案です。" },
+      { "id": "d", "text": "有償コインと無償コインを分ける", "correctCategory": "future_requirement", "explanation": "必要になる可能性はありますが、この仕様では区別されていません。" }
+    ],
+    "explanation": "ゲーム通貨は将来論点が多い領域ですが、まず今回の獲得・利用・不足時不可を確定範囲として扱います。",
+    "tags": ["game", "currency", "requirements"]
+  },
+  {
+    "id": "req-017",
+    "module": "requirement_analysis",
+    "skill": "implementation_sequence",
+    "difficulty": 2,
+    "type": "ordering",
+    "domain": "api_key",
+    "title": "APIキー機能の検討順",
+    "scenario": "APIキーの発行、失効、利用履歴を持つ機能を設計します。",
+    "prompt": "実装前の検討順として自然な順に並べてください。",
+    "steps": [
+      { "id": "actors", "text": "操作主体と権限を確認する" },
+      { "id": "lifecycle", "text": "発行から失効までの状態を整理する" },
+      { "id": "invariants", "text": "同時に有効なキー数などの不変条件を確認する" },
+      { "id": "storage", "text": "保存形式と秘匿方法を決める" },
+      { "id": "endpoint", "text": "エンドポイントを実装する" }
+    ],
+    "correctOrder": ["actors", "lifecycle", "invariants", "storage", "endpoint"],
+    "explanation": "主体、状態、不変条件が固まると、保存方式とAPIの判断が具体化します。",
+    "tags": ["api_key", "sequence", "security"]
+  },
+  {
+    "id": "req-018",
+    "module": "requirement_analysis",
+    "skill": "design_vs_requirement",
+    "difficulty": 1,
+    "type": "single_choice",
+    "domain": "reservation",
+    "title": "設計案を見分ける",
+    "scenario": "仕様:\n同じ会議室に対して、重複する時間帯の予約は作成できない。",
+    "prompt": "設計案に該当するものを選んでください。",
+    "options": [
+      { "id": "a", "text": "同じ会議室で時間帯が重なる予約は不可", "correct": false, "explanation": "仕様に直接書かれた業務ルールです。" },
+      { "id": "b", "text": "重複判定はReservationServiceで行う", "correct": true, "explanation": "責務配置の案であり、要求そのものではありません。" },
+      { "id": "c", "text": "会議室が異なれば同じ時間帯でも予約できる可能性がある", "correct": false, "explanation": "同じ会議室が条件なので、自然に読み取れる範囲です。" },
+      { "id": "d", "text": "予約には時間帯がある", "correct": false, "explanation": "重複する時間帯という表現から分かります。" }
+    ],
+    "explanation": "どこに処理を置くかは設計判断です。要求と設計案を混ぜると代替案の比較ができなくなります。",
+    "tags": ["design_decision", "reservation", "requirements"]
+  },
+  {
+    "id": "req-019",
+    "module": "requirement_analysis",
+    "skill": "structured_requirement_analysis",
+    "difficulty": 3,
+    "type": "structured_text",
+    "domain": "access_request",
+    "title": "権限申請の要求整理",
+    "scenario": "仕様:\n従業員は業務システムの利用権限を申請できる。上長が承認すると、申請したシステムへの利用権限が付与される。却下された申請は再提出できる。",
+    "prompt": "要求、仮定、不明点を分けて記述してください。",
+    "fields": [
+      { "id": "confirmed", "label": "確定要件", "placeholder": "仕様に書かれていること" },
+      { "id": "unknowns", "label": "不明点", "placeholder": "確認が必要なこと" },
+      { "id": "design_topics", "label": "設計論点", "placeholder": "状態、概念、境界など" }
+    ],
+    "rubric": [
+      { "criterion": "申請と利用権限を分けて扱っている", "maxScore": 2 },
+      { "criterion": "再提出の状態遷移を不明点として確認している", "maxScore": 2 },
+      { "criterion": "上長の決定方法を仮定せず確認している", "maxScore": 1 }
+    ],
+    "modelAnswer": "確定要件: 従業員は権限申請できる。上長承認で対象システムの利用権限が付与される。却下申請は再提出できる。\n不明点: 上長の決定方法、再提出時に同一申請を更新するか新規申請にするか、複数システムを一申請で扱うか。\n設計論点: 申請、承認結果、利用権限、再提出イベントを分ける必要がある。",
+    "commonMisses": ["却下済み申請を直接承認できると決めてしまう", "申請と付与済み権限を同じ状態で表す", "上長を単一ユーザーと決め打ちする"],
+    "explanation": "明示要件を先に固定し、その後で状態遷移と概念分割を検討します。",
+    "tags": ["structured", "requirements", "access_request"]
+  },
+  {
+    "id": "req-020",
+    "module": "requirement_analysis",
+    "skill": "structured_unknowns",
+    "difficulty": 3,
+    "type": "structured_text",
+    "domain": "incident_management",
+    "title": "インシデント通知の要求整理",
+    "scenario": "仕様:\n監視アラートが重大条件に一致した場合、当番担当者へ通知し、対応開始と解決を記録する。",
+    "prompt": "実装前に分けるべき内容を記述してください。",
+    "fields": [
+      { "id": "confirmed", "label": "確定要件" },
+      { "id": "unknowns", "label": "不明点" },
+      { "id": "assumptions", "label": "混入しやすい仮定" }
+    ],
+    "rubric": [
+      { "criterion": "重大条件、通知、対応記録を確定要件として抽出している", "maxScore": 2 },
+      { "criterion": "当番決定、通知失敗、解決条件を不明点として挙げている", "maxScore": 2 },
+      { "criterion": "通知チャネルや外部サービスを決め打ちしていない", "maxScore": 1 }
+    ],
+    "modelAnswer": "確定要件: 重大条件に一致した監視アラートで通知する。対応開始と解決を記録する。\n不明点: 重大条件の定義、当番担当者の決定、通知失敗時の扱い、解決の定義、誰が記録できるか。\n仮定: Slack通知、PagerDuty連携、複数担当者通知などは仕様からは確定できない。",
+    "commonMisses": ["通知サービスを先に固定する", "対応開始と解決を単なる文字列ログとして扱う", "重大条件を監視基盤側だけの責務にして確認を省く"],
+    "explanation": "通知機能は技術選定へ進みやすいため、発火条件と記録対象を先に整理します。",
+    "tags": ["structured", "incident", "unknown"]
+  },
+  {
+    "id": "concept-001",
+    "module": "concept_modeling",
+    "skill": "same_primitive_different_meaning",
+    "difficulty": 1,
+    "type": "multi_select",
+    "domain": "ec_order",
+    "title": "同じ整数IDの取り違え",
+    "scenario": "注文処理で次の値がすべてintとして渡されています。",
+    "prompt": "別概念として扱うべき可能性が高いものを選んでください。",
+    "options": [
+      { "id": "orderer", "text": "注文者ID", "correct": true, "explanation": "注文を行った主体であり、他の人物IDと役割が違います。" },
+      { "id": "payer", "text": "支払者ID", "correct": true, "explanation": "支払い責任を持つ主体で、注文者と一致するとは限りません。" },
+      { "id": "recipient", "text": "受取人ID", "correct": true, "explanation": "配送先の受取主体で、注文や支払いとは別の意味です。" },
+      { "id": "updater", "text": "更新者ID", "correct": true, "explanation": "監査上の操作主体であり、業務上の注文関係者とは意味が異なります。" }
+    ],
+    "explanation": "同じintでも役割が違うIDを混ぜると、誤代入や責務の混同が起きます。",
+    "tags": ["value_object", "identity", "primitive"]
+  },
+  {
+    "id": "concept-002",
+    "module": "concept_modeling",
+    "skill": "concept_split",
+    "difficulty": 1,
+    "type": "multi_select",
+    "domain": "access_request",
+    "title": "AccessRequestの分割候補",
+    "scenario": "AccessRequest\n- status\n- approvedAt\n- startAt\n- endAt\n- emergency\n- grantedPermissionId",
+    "prompt": "分けて考えるべき概念を選んでください。",
+    "options": [
+      { "id": "request", "text": "申請", "correct": true, "explanation": "誰が何を求めたかを表す中心概念です。" },
+      { "id": "approval", "text": "承認結果", "correct": true, "explanation": "承認/却下、承認時刻、承認者は申請とは別の判断結果です。" },
+      { "id": "permission", "text": "利用権限", "correct": true, "explanation": "承認後に存在する利用可能な権限で、申請の状態とは別です。" },
+      { "id": "emergency", "text": "緊急許可", "correct": true, "explanation": "通常承認と異なるルールを持つなら分ける候補になります。" },
+      { "id": "one", "text": "すべて一つでよい", "correct": false, "explanation": "申請、判断、付与済み権限が混ざると状態が肥大化します。" }
+    ],
+    "explanation": "似たライフサイクルに見えても、申請と付与済み権限は発生条件も不変条件も異なります。",
+    "tags": ["concept_split", "access_request", "modeling"]
+  },
+  {
+    "id": "concept-003",
+    "module": "concept_modeling",
+    "skill": "relationship_from_spec",
+    "difficulty": 2,
+    "type": "single_choice",
+    "domain": "approval",
+    "title": "申請と対象の関係",
+    "scenario": "仕様:\n従業員は一つの業務システムについて利用権限を申請できる。",
+    "prompt": "現在の仕様だけで自然な関係を選んでください。",
+    "options": [
+      { "id": "one_to_one", "text": "一つの申請は一つの業務システムを対象にする", "correct": true, "explanation": "一つの業務システムについて、と明記されています。" },
+      { "id": "one_to_many", "text": "一つの申請で複数システムを扱う", "correct": false, "explanation": "将来あり得ますが、現在の仕様にはありません。" },
+      { "id": "many_to_many", "text": "申請とシステムはN対Nである", "correct": false, "explanation": "DB上はそう実装できても、仕様からは過剰です。" },
+      { "id": "unknown", "text": "仕様だけでは対象が存在するか分からない", "correct": false, "explanation": "対象として業務システムが示されています。" }
+    ],
+    "explanation": "将来の複数対象を勝手に混ぜると、現在の不変条件がぼやけます。",
+    "tags": ["relationship", "scope", "access_request"]
+  },
+  {
+    "id": "concept-004",
+    "module": "concept_modeling",
+    "skill": "invariant_selection",
+    "difficulty": 2,
+    "type": "multi_select",
+    "domain": "access_period",
+    "title": "利用期間の不変条件",
+    "scenario": "仕様:\n権限は開始日時から終了日時まで有効である。終了日時を過ぎた権限は利用できない。",
+    "prompt": "モデルが守るべき条件として妥当なものを選んでください。",
+    "options": [
+      { "id": "period_order", "text": "開始日時は終了日時以前である", "correct": true, "explanation": "有効期間として逆転した期間は不正状態です。" },
+      { "id": "expired_unusable", "text": "終了日時を過ぎた権限は利用できない", "correct": true, "explanation": "仕様に明記された不変的な利用条件です。" },
+      { "id": "approved_available", "text": "承認済み申請は必ず現在利用可能である", "correct": false, "explanation": "開始前や終了後の可能性があるため成立しません。" },
+      { "id": "never_extend", "text": "一度作成した権限の終了日時は変更できない", "correct": false, "explanation": "変更可否は未記載です。" }
+    ],
+    "explanation": "時間に関する不変条件は、状態名だけでなく現在時刻との関係も分けて考えます。",
+    "tags": ["invariant", "period", "access"]
+  },
+  {
+    "id": "concept-005",
+    "module": "concept_modeling",
+    "skill": "state_transition",
+    "difficulty": 2,
+    "type": "classification",
+    "domain": "approval",
+    "title": "申請状態の遷移",
+    "scenario": "状態:\nDraft -> Submitted -> Approved\nSubmitted -> Rejected\n仕様:\n下書きは提出できる。提出済み申請は承認または却下できる。",
+    "prompt": "操作を分類してください。",
+    "categories": [
+      { "id": "allowed", "label": "許可される" },
+      { "id": "forbidden", "label": "禁止される" },
+      { "id": "unknown", "label": "仕様だけでは不明" }
+    ],
+    "items": [
+      { "id": "a", "text": "Draftを承認する", "correctCategory": "forbidden", "explanation": "承認対象は提出済み申請です。" },
+      { "id": "b", "text": "Submittedを却下する", "correctCategory": "allowed", "explanation": "提出済み申請は却下できます。" },
+      { "id": "c", "text": "ApprovedからRejectedへ変更する", "correctCategory": "forbidden", "explanation": "示された遷移には含まれず、承認済みの後戻りは危険な状態変更です。" },
+      { "id": "d", "text": "Rejectedから再提出する", "correctCategory": "unknown", "explanation": "再提出の仕様はこの状態図にはありません。" }
+    ],
+    "explanation": "状態遷移は許可されたイベントだけでなく、禁止や不明を明示するとモデルの境界が見えます。",
+    "tags": ["state", "transition", "approval"]
+  },
+  {
+    "id": "concept-006",
+    "module": "concept_modeling",
+    "skill": "model_comparison",
+    "difficulty": 2,
+    "type": "single_choice",
+    "domain": "access_request",
+    "title": "申請と権限のモデル比較",
+    "scenario": "要件:\n申請が承認されると利用権限が付与される。権限には利用期限がある。\n案A: AccessRequestがstatusとendAtを持つ。\n案B: AccessRequestとGrantedPermissionを分け、権限に利用期限を持たせる。",
+    "prompt": "より自然な案を選んでください。",
+    "options": [
+      { "id": "a", "text": "案A。すべて一つのstatusで管理できるため", "correct": false, "explanation": "単純ですが、申請の状態と利用権限の期限が混ざります。" },
+      { "id": "b", "text": "案B。申請と付与済み権限のライフサイクルが異なるため", "correct": true, "explanation": "承認判断と利用可能期間を別概念として表せます。" },
+      { "id": "c", "text": "案A。テーブル数が少ないほど常に良いため", "correct": false, "explanation": "テーブル数だけで判断すると概念の混同を見落とします。" },
+      { "id": "d", "text": "案B。将来必ず権限委譲が必要になるため", "correct": false, "explanation": "将来要件を決め打ちした理由は不適切です。" }
+    ],
+    "explanation": "良い理由は現在の要件にある概念差です。未来の想像を根拠にしすぎないことが重要です。",
+    "tags": ["model_comparison", "lifecycle", "access"]
+  },
+  {
+    "id": "concept-007",
+    "module": "concept_modeling",
+    "skill": "value_object",
+    "difficulty": 2,
+    "type": "multi_select",
+    "domain": "payment",
+    "title": "金額周辺の別概念",
+    "scenario": "決済処理で次の値がnumberとして渡されています。",
+    "prompt": "同じnumberのまま扱うと混同しやすい概念を選んでください。",
+    "options": [
+      { "id": "subtotal", "text": "商品小計", "correct": true, "explanation": "税や割引の前後で意味が変わるため、名前と型で区別したい値です。" },
+      { "id": "tax", "text": "消費税額", "correct": true, "explanation": "小計や合計とは計算根拠が異なります。" },
+      { "id": "points", "text": "利用ポイント数", "correct": true, "explanation": "通貨ではなくポイント単位なので金額と混ぜると危険です。" },
+      { "id": "currency", "text": "通貨コード", "correct": true, "explanation": "数値ではない場合もありますが、金額の意味を決める別概念です。" }
+    ],
+    "explanation": "金額、税、ポイント、通貨は計算規則が違うため、プリミティブだけだと誤用を防げません。",
+    "tags": ["money", "value_object", "primitive"]
+  },
+  {
+    "id": "concept-008",
+    "module": "concept_modeling",
+    "skill": "concept_classification",
+    "difficulty": 1,
+    "type": "classification",
+    "domain": "ticket",
+    "title": "チケット販売の概念分類",
+    "scenario": "チケット販売機能に次の語が出てきます。",
+    "prompt": "各語の性質を分類してください。",
+    "categories": [
+      { "id": "entity", "label": "同一性を持つ概念" },
+      { "id": "value", "label": "値として扱う概念" },
+      { "id": "event", "label": "出来事" },
+      { "id": "policy", "label": "ルール" }
+    ],
+    "items": [
+      { "id": "a", "text": "チケット番号", "correctCategory": "value", "explanation": "番号自体は値ですが、チケットを識別する材料になります。" },
+      { "id": "b", "text": "チケット", "correctCategory": "entity", "explanation": "購入、譲渡、利用などを通じて同一性を持ちます。" },
+      { "id": "c", "text": "購入完了", "correctCategory": "event", "explanation": "状態を変える出来事です。" },
+      { "id": "d", "text": "販売開始前は購入不可", "correctCategory": "policy", "explanation": "購入可否を決める業務ルールです。" }
+    ],
+    "explanation": "語をエンティティ、値、イベント、ルールに分けると、状態と処理の置き場所を検討しやすくなります。",
+    "tags": ["concept", "ticket", "classification"]
+  },
+  {
+    "id": "concept-009",
+    "module": "concept_modeling",
+    "skill": "status_smell",
+    "difficulty": 2,
+    "type": "single_choice",
+    "domain": "subscription",
+    "title": "status肥大化の兆候",
+    "scenario": "Subscription.statusに active, canceled, trial, payment_failed, plan_change_reserved, expired が入っています。",
+    "prompt": "最も妥当な見立てを選んでください。",
+    "options": [
+      { "id": "a", "text": "すべて契約状態なので問題ない", "correct": false, "explanation": "支払い失敗やプラン変更予約は契約状態とは異なる関心の可能性があります。" },
+      { "id": "b", "text": "契約状態、支払い状態、変更予約が混ざっている可能性がある", "correct": true, "explanation": "複数の軸が一つのstatusに入ると不正な組み合わせや分岐が増えます。" },
+      { "id": "c", "text": "statusを文字列にすれば解決する", "correct": false, "explanation": "表現形式ではなく概念軸の混同が問題です。" },
+      { "id": "d", "text": "すべてbooleanへ分解すれば常に良い", "correct": false, "explanation": "boolean化は不正な組み合わせを増やす場合があります。" }
+    ],
+    "explanation": "状態が増えたときは、同じ軸の状態なのか、別概念の状態なのかを確認します。",
+    "tags": ["state", "status", "subscription"]
+  },
+  {
+    "id": "concept-010",
+    "module": "concept_modeling",
+    "skill": "modeling_sequence",
+    "difficulty": 2,
+    "type": "ordering",
+    "domain": "generic",
+    "title": "状態モデリングの進め方",
+    "scenario": "状態を持つ業務機能を設計します。",
+    "prompt": "状態遷移を整理する順序として自然なものに並べてください。",
+    "steps": [
+      { "id": "states", "text": "状態候補を列挙する" },
+      { "id": "events", "text": "状態を変えるイベントを列挙する" },
+      { "id": "allowed", "text": "許可される遷移を結ぶ" },
+      { "id": "forbidden", "text": "禁止される遷移を明示する" },
+      { "id": "guards", "text": "遷移条件と不変条件を確認する" }
+    ],
+    "correctOrder": ["states", "events", "allowed", "forbidden", "guards"],
+    "explanation": "状態名だけでなく、イベント、禁止遷移、条件まで見ると実装前に抜けが見つかります。",
+    "tags": ["state", "sequence", "modeling"]
+  },
+  {
+    "id": "concept-011",
+    "module": "concept_modeling",
+    "skill": "invariant_selection",
+    "difficulty": 2,
+    "type": "multi_select",
+    "domain": "meeting_room",
+    "title": "会議室予約の不変条件",
+    "scenario": "仕様:\n同じ会議室では、重複する時間帯の予約を作成できない。予約は開始時刻と終了時刻を持つ。",
+    "prompt": "不変条件として妥当なものを選んでください。",
+    "options": [
+      { "id": "period", "text": "開始時刻は終了時刻より前である", "correct": true, "explanation": "時間帯として成立するための基本条件です。" },
+      { "id": "no_overlap", "text": "同じ会議室の予約時間帯は重複しない", "correct": true, "explanation": "仕様に明記された制約です。" },
+      { "id": "same_user", "text": "同じ利用者は同時刻に別会議室を予約できない", "correct": false, "explanation": "あり得る制約ですが仕様にはありません。" },
+      { "id": "business_hour", "text": "予約は営業時間内に限る", "correct": false, "explanation": "営業時間制約は未記載です。" }
+    ],
+    "explanation": "同じ会議室という条件を落とすと、過剰に予約を禁止してしまいます。",
+    "tags": ["invariant", "reservation", "time"]
+  },
+  {
+    "id": "concept-012",
+    "module": "concept_modeling",
+    "skill": "relationship_unknown",
+    "difficulty": 2,
+    "type": "single_choice",
+    "domain": "inventory",
+    "title": "商品と倉庫の関係",
+    "scenario": "仕様:\n商品ごとの在庫数を確認できる。",
+    "prompt": "現在の仕様だけで倉庫との関係をどう扱うべきですか。",
+    "options": [
+      { "id": "warehouse_required", "text": "商品は必ず複数倉庫に在庫を持つ", "correct": false, "explanation": "倉庫という語は仕様にありません。" },
+      { "id": "single_stock", "text": "商品単位の在庫数として扱い、倉庫別在庫は未確定とする", "correct": true, "explanation": "現在の仕様は商品ごとの在庫数だけを示しています。" },
+      { "id": "many_to_many", "text": "商品と倉庫はN対Nで確定する", "correct": false, "explanation": "将来あり得ますが、現在の仕様からは判断できません。" },
+      { "id": "no_stock", "text": "在庫概念は存在しない", "correct": false, "explanation": "在庫数の確認が明記されています。" }
+    ],
+    "explanation": "業務でよくある概念でも、仕様にない軸は確認対象として残します。",
+    "tags": ["relationship", "inventory", "scope"]
+  },
+  {
+    "id": "concept-013",
+    "module": "concept_modeling",
+    "skill": "concept_vs_event",
+    "difficulty": 2,
+    "type": "classification",
+    "domain": "job_execution",
+    "title": "ジョブ実行の語彙整理",
+    "scenario": "ジョブ実行機能に次の語が出てきます。",
+    "prompt": "各語を分類してください。",
+    "categories": [
+      { "id": "entity", "label": "同一性を持つ概念" },
+      { "id": "value", "label": "値" },
+      { "id": "event", "label": "出来事" },
+      { "id": "state", "label": "状態" }
+    ],
+    "items": [
+      { "id": "a", "text": "JobRun", "correctCategory": "entity", "explanation": "開始、失敗、再実行などを通じて追跡する実行単位です。" },
+      { "id": "b", "text": "失敗", "correctCategory": "state", "explanation": "実行結果または状態として扱われます。" },
+      { "id": "c", "text": "再実行要求", "correctCategory": "event", "explanation": "新しい実行や状態変化を起こす出来事です。" },
+      { "id": "d", "text": "実行パラメータ", "correctCategory": "value", "explanation": "実行を特徴づける値の集合です。" }
+    ],
+    "explanation": "状態、イベント、実行単位を分けると、再実行を更新として扱うか新規実行として扱うかを比較できます。",
+    "tags": ["job", "concept", "event"]
+  },
+  {
+    "id": "concept-014",
+    "module": "concept_modeling",
+    "skill": "invalid_state",
+    "difficulty": 2,
+    "type": "multi_select",
+    "domain": "subscription",
+    "title": "表現したくない契約状態",
+    "scenario": "Subscriptionに active:boolean, canceled:boolean, trial:boolean, expiresAt:Date|null がある。",
+    "prompt": "不正または確認が必要な状態として扱うべきものを選んでください。",
+    "options": [
+      { "id": "active_canceled", "text": "active=true かつ canceled=true", "correct": true, "explanation": "有効と解約済みが同時に成り立つかは少なくとも明確化が必要です。" },
+      { "id": "trial_canceled", "text": "trial=true かつ canceled=true", "correct": true, "explanation": "無料期間中に解約済みという別状態かもしれず、軸を整理すべきです。" },
+      { "id": "active_expires", "text": "active=true かつ expiresAtが未来", "correct": false, "explanation": "未来まで有効な契約として自然に成立します。" },
+      { "id": "no_expires", "text": "expiresAt=null", "correct": false, "explanation": "無期限契約なら成立する可能性があるため、単独では不正とは言えません。" }
+    ],
+    "explanation": "booleanの組み合わせは不正状態を作りやすいため、状態軸と意味を整理します。",
+    "tags": ["invalid_state", "subscription", "boolean"]
+  },
+  {
+    "id": "concept-015",
+    "module": "concept_modeling",
+    "skill": "entity_value",
+    "difficulty": 1,
+    "type": "single_choice",
+    "domain": "address",
+    "title": "配送先住所の扱い",
+    "scenario": "注文ごとに配送先住所を保存します。住所は郵便番号、都道府県、市区町村、番地を持ちます。",
+    "prompt": "まず検討するモデルとして自然なものを選んでください。",
+    "options": [
+      { "id": "value", "text": "住所は値として扱い、注文にスナップショットとして持たせる", "correct": true, "explanation": "注文時点の配送先を保存するなら値として扱うのが自然です。" },
+      { "id": "entity", "text": "住所は必ず独立したEntityにする", "correct": false, "explanation": "住所の同一性や共有管理が要件にない限り必須ではありません。" },
+      { "id": "string", "text": "住所は一つの文字列なら常に十分", "correct": false, "explanation": "入力検証や表示、検索を考えると構造化が必要な場合があります。" },
+      { "id": "user_only", "text": "住所はユーザーだけが持てばよい", "correct": false, "explanation": "注文ごとに保存する要件とずれます。" }
+    ],
+    "explanation": "値として扱うかEntityにするかは、同一性、変更追跡、共有の要件で判断します。",
+    "tags": ["value_object", "address", "entity"]
+  },
+  {
+    "id": "concept-016",
+    "module": "concept_modeling",
+    "skill": "concept_extraction_sequence",
+    "difficulty": 2,
+    "type": "ordering",
+    "domain": "generic",
+    "title": "概念抽出の順序",
+    "scenario": "短い業務仕様からモデル候補を出します。",
+    "prompt": "進め方として自然な順序に並べてください。",
+    "steps": [
+      { "id": "nouns", "text": "仕様の名詞と動詞を拾う" },
+      { "id": "roles", "text": "同じ語の役割違いを分ける" },
+      { "id": "lifecycle", "text": "ライフサイクルが異なるものを分ける" },
+      { "id": "invariants", "text": "常に守る条件を列挙する" },
+      { "id": "model", "text": "型や集約の候補に落とす" }
+    ],
+    "correctOrder": ["nouns", "roles", "lifecycle", "invariants", "model"],
+    "explanation": "最初から型名を決めるのではなく、語の意味とライフサイクルを見てから構造へ落とします。",
+    "tags": ["concept", "sequence", "modeling"]
+  },
+  {
+    "id": "concept-017",
+    "module": "concept_modeling",
+    "skill": "api_key_concepts",
+    "difficulty": 2,
+    "type": "multi_select",
+    "domain": "api_key",
+    "title": "APIキー管理の概念候補",
+    "scenario": "仕様:\n組織の管理者はAPIキーを発行、失効できる。APIキーには表示名と最終利用日時がある。",
+    "prompt": "分けて考えるべき概念を選んでください。",
+    "options": [
+      { "id": "api_key", "text": "APIキー", "correct": true, "explanation": "発行、失効、利用の対象となる中心概念です。" },
+      { "id": "organization", "text": "組織", "correct": true, "explanation": "キーの所有境界です。" },
+      { "id": "admin", "text": "管理者", "correct": true, "explanation": "発行と失効を行える主体です。" },
+      { "id": "usage", "text": "利用記録", "correct": true, "explanation": "最終利用日時は利用イベントや記録から導く可能性があります。" },
+      { "id": "oauth", "text": "OAuthクライアント", "correct": false, "explanation": "APIキーとは別方式であり、この仕様からは出ていません。" }
+    ],
+    "explanation": "所有境界、操作主体、キー本体、利用記録を分けると権限と監査を扱いやすくなります。",
+    "tags": ["api_key", "concept", "security"]
+  },
+  {
+    "id": "concept-018",
+    "module": "concept_modeling",
+    "skill": "god_model_smell",
+    "difficulty": 2,
+    "type": "single_choice",
+    "domain": "reservation",
+    "title": "予約モデルに詰め込みすぎる兆候",
+    "scenario": "Reservationが、予約時間、会議室、参加者、請求先、入退室ログ、清掃依頼状態をすべて持っています。",
+    "prompt": "最も妥当な判断を選んでください。",
+    "options": [
+      { "id": "split", "text": "ライフサイクルが違う概念が混ざっている可能性を疑う", "correct": true, "explanation": "予約、請求、入退室ログ、清掃依頼は発生条件や変更理由が異なります。" },
+      { "id": "one", "text": "予約に関係するため必ず一つの集約にする", "correct": false, "explanation": "関係があることと同じ概念であることは別です。" },
+      { "id": "db", "text": "DBのJOINを減らすため常に一テーブルにする", "correct": false, "explanation": "性能判断だけでモデルを決めると不変条件が曖昧になります。" },
+      { "id": "future", "text": "将来の清掃自動化のため今すぐ複雑にする", "correct": false, "explanation": "将来要件だけを根拠に過剰な分割をするのも危険です。" }
+    ],
+    "explanation": "同じ画面に出る情報でも、変更理由と不変条件が異なるなら概念分割を検討します。",
+    "tags": ["concept_split", "aggregate", "reservation"]
+  },
+  {
+    "id": "concept-019",
+    "module": "concept_modeling",
+    "skill": "structured_concepts",
+    "difficulty": 3,
+    "type": "structured_text",
+    "domain": "ticket",
+    "title": "チケット譲渡の概念抽出",
+    "scenario": "仕様:\n購入者は未使用チケットを別の利用者へ譲渡できる。譲渡が完了すると、元の購入者は利用できず、譲渡先が利用できる。",
+    "prompt": "主要概念、不変条件、不明点を書いてください。",
+    "fields": [
+      { "id": "concepts", "label": "主要概念" },
+      { "id": "invariants", "label": "不変条件" },
+      { "id": "unknowns", "label": "不明点" }
+    ],
+    "rubric": [
+      { "criterion": "チケット、所有/利用権、譲渡イベントを分けている", "maxScore": 2 },
+      { "criterion": "未使用のみ譲渡可能、譲渡後の利用者変更を不変条件としている", "maxScore": 2 },
+      { "criterion": "受諾、回数制限、履歴を不明点にしている", "maxScore": 1 }
+    ],
+    "modelAnswer": "主要概念: チケット、利用権、購入者、譲渡先、譲渡イベント。\n不変条件: 使用済みチケットは譲渡できない。譲渡完了後、元購入者は利用できず、譲渡先だけが利用できる。\n不明点: 譲渡先の受諾が必要か、譲渡回数の上限、譲渡履歴の保存と表示。",
+    "commonMisses": ["購入者と現在の利用可能者を同一視する", "譲渡を単なるuserId更新として扱う", "使用済みチケットの譲渡禁止をモデルに入れ忘れる"],
+    "explanation": "所有者、利用可能者、譲渡イベントを分けることで履歴と現在状態を両立できます。",
+    "tags": ["structured", "ticket", "concept"]
+  },
+  {
+    "id": "concept-020",
+    "module": "concept_modeling",
+    "skill": "structured_state",
+    "difficulty": 3,
+    "type": "structured_text",
+    "domain": "job_execution",
+    "title": "ジョブ実行の状態遷移",
+    "scenario": "仕様:\nジョブは予約、実行中、成功、失敗の状態を持つ。失敗したジョブは再実行でき、再実行結果は元のジョブと関連付く。",
+    "prompt": "状態、イベント、不変条件を書いてください。",
+    "fields": [
+      { "id": "states", "label": "状態" },
+      { "id": "events", "label": "イベント" },
+      { "id": "invariants", "label": "不変条件" }
+    ],
+    "rubric": [
+      { "criterion": "予約、実行中、成功、失敗を状態として整理している", "maxScore": 1 },
+      { "criterion": "開始、完了、失敗、再実行要求をイベントとして分けている", "maxScore": 2 },
+      { "criterion": "再実行結果と元ジョブの関連を不変条件として扱っている", "maxScore": 2 }
+    ],
+    "modelAnswer": "状態: Scheduled, Running, Succeeded, Failed。\nイベント: Start, Succeed, Fail, RequestRetry。\n不変条件: Failed以外からは再実行できない。再実行で作られた実行は元のJobRunを参照する。成功済み実行を失敗へ戻す遷移は通常禁止する。",
+    "commonMisses": ["再実行を同じ行のstatus更新だけで扱う", "失敗以外からの再実行可否を決めない", "元ジョブとの関連を文字列メモで済ませる"],
+    "explanation": "再実行は状態更新か新規実行かで履歴の意味が大きく変わるため、イベントと関連を明示します。",
+    "tags": ["structured", "job", "state"]
+  },
+  {
+    "id": "design-001",
+    "module": "design_tradeoff",
+    "skill": "factory_input",
+    "difficulty": 2,
+    "type": "single_choice",
+    "domain": "user",
+    "title": "Factoryの引数",
+    "scenario": "UserIDは正の整数だけを許可するValue Objectです。FactoryはApplication層内部からのみ呼ばれ、HTTP境界ではすでにUserIDへ変換済みです。\n案A: NewUser(id int) (*User, error)\n案B: NewUser(id UserID) *User",
+    "prompt": "この条件でより自然な案を選んでください。",
+    "options": [
+      { "id": "a", "text": "案A。どこからでも呼べるようにintを受ける", "correct": false, "explanation": "境界で変換済みなら、内部で再検証を広げる理由は弱いです。" },
+      { "id": "b", "text": "案B。不正なIDは境界で排除され、内部では型で前提を表せる", "correct": true, "explanation": "Application層内部だけならUserIDを受けるほうが不変条件を明確にできます。" },
+      { "id": "c", "text": "案A。Value Objectは使うべきではない", "correct": false, "explanation": "取り違えや不正値を防ぐ目的があるなら有効です。" },
+      { "id": "d", "text": "案B。将来すべてのIDがUUIDになるため", "correct": false, "explanation": "未来の決め打ちではなく、現在の呼び出し境界を理由にします。" }
+    ],
+    "explanation": "境界で検証済みか、内部復元か、既存不正データがあるかでFactoryの責務は変わります。",
+    "tags": ["value_object", "factory", "tradeoff"]
+  },
+  {
+    "id": "design-002",
+    "module": "design_tradeoff",
+    "skill": "responsibility_placement",
+    "difficulty": 2,
+    "type": "classification",
+    "domain": "reservation",
+    "title": "責務配置の基礎",
+    "scenario": "会議室予約APIを実装します。",
+    "prompt": "処理の置き場所として最も自然なものを選んでください。",
+    "categories": [
+      { "id": "handler", "label": "HTTP Handler" },
+      { "id": "application", "label": "Application Service" },
+      { "id": "entity", "label": "Entity" },
+      { "id": "domain_service", "label": "Domain Service" },
+      { "id": "repository", "label": "Repository" },
+      { "id": "adapter", "label": "外部サービスアダプター" }
+    ],
+    "items": [
+      { "id": "a", "text": "JSON文字列をEmailAddressへ変換する", "correctCategory": "handler", "explanation": "外部入力の形式変換は境界に近い層で行うのが自然です。" },
+      { "id": "b", "text": "予約作成ユースケースのトランザクションを進める", "correctCategory": "application", "explanation": "ユースケースの流れを調整する責務です。" },
+      { "id": "c", "text": "予約自身のキャンセル可能状態を判定する", "correctCategory": "entity", "explanation": "単一エンティティの状態に閉じたルールです。" },
+      { "id": "d", "text": "既存予約との時間重複を判定する", "correctCategory": "domain_service", "explanation": "複数予約やリポジトリ取得結果を使うドメインルールです。" },
+      { "id": "e", "text": "DBから予約一覧を取得する", "correctCategory": "repository", "explanation": "永続化の抽象です。" },
+      { "id": "f", "text": "メール配信APIを呼び出す", "correctCategory": "adapter", "explanation": "外部サービス固有の呼び出しはアダプターに閉じ込めます。" }
+    ],
+    "explanation": "層の名前よりも、外部形式、ユースケース制御、ドメインルール、永続化、外部連携を分けることが重要です。",
+    "tags": ["responsibility", "layering", "reservation"]
+  },
+  {
+    "id": "design-003",
+    "module": "design_tradeoff",
+    "skill": "overengineering",
+    "difficulty": 2,
+    "type": "single_choice",
+    "domain": "notification",
+    "title": "通知チャネルの抽象化",
+    "scenario": "MVP要件ではメール通知だけを送る。半年後にSlack通知が欲しいかもしれないが、予定は未確定。",
+    "prompt": "現時点の判断として最も妥当なものを選んでください。",
+    "options": [
+      { "id": "a", "text": "今すぐ複雑なPlugin基盤を作る", "correct": false, "explanation": "未確定の将来要件に対して大きな抽象化は過剰です。" },
+      { "id": "b", "text": "通知送信の境界は設け、実装はメールに寄せて単純にする", "correct": true, "explanation": "外部依存の境界を作りつつ、MVPの複雑性を抑えられます。" },
+      { "id": "c", "text": "メール送信をHandlerへ直書きする", "correct": false, "explanation": "ユースケースやテストから外部I/Oを分離しづらくなります。" },
+      { "id": "d", "text": "Slack要件が確定するまでメール通知も実装しない", "correct": false, "explanation": "現在の必須要件を止める理由にはなりません。" }
+    ],
+    "explanation": "将来変更に備えることと、今すぐ汎用化することは別です。境界だけ設ける判断が有効な場面です。",
+    "tags": ["overengineering", "boundary", "notification"]
+  },
+  {
+    "id": "design-004",
+    "module": "design_tradeoff",
+    "skill": "testability",
+    "difficulty": 1,
+    "type": "multi_select",
+    "domain": "billing",
+    "title": "テストしにくい原因",
+    "scenario": "料金計算関数のテストが不安定です。",
+    "prompt": "テストしにくさの原因になりやすいものを選んでください。",
+    "options": [
+      { "id": "now", "text": "関数内で現在日時を直接取得している", "correct": true, "explanation": "時刻に依存すると再現性が落ちます。" },
+      { "id": "db", "text": "DBアクセスと料金計算が同じ関数にある", "correct": true, "explanation": "I/Oと計算が混ざると単体検証が難しくなります。" },
+      { "id": "global", "text": "税率をグローバル変数から読んでいる", "correct": true, "explanation": "テストごとの状態分離が難しくなります。" },
+      { "id": "type", "text": "Money型を使っている", "correct": false, "explanation": "適切な値型はむしろ不正値や取り違えを防ぎます。" }
+    ],
+    "explanation": "不安定な外部状態と純粋な計算を分けると、設計の意図もテストも明確になります。",
+    "tags": ["testability", "time", "dependency"]
+  },
+  {
+    "id": "design-005",
+    "module": "design_tradeoff",
+    "skill": "interface_decision",
+    "difficulty": 2,
+    "type": "single_choice",
+    "domain": "payment",
+    "title": "インターフェースを作る条件",
+    "scenario": "決済プロバイダーは当面1社だけ。外部API呼び出しをテストでは差し替えたい。",
+    "prompt": "依存の持ち方として妥当な判断を選んでください。",
+    "options": [
+      { "id": "adapter_interface", "text": "Application層からは小さなPaymentGateway境界に依存する", "correct": true, "explanation": "外部I/Oを差し替える境界はテストと変更の両方に効きます。" },
+      { "id": "many_impl", "text": "将来のために全プロバイダー実装を先に作る", "correct": false, "explanation": "未確定の実装まで作るのは過剰です。" },
+      { "id": "direct", "text": "外部SDKをドメインモデルから直接呼ぶ", "correct": false, "explanation": "ドメインが外部技術に依存し、テストしにくくなります。" },
+      { "id": "no_test", "text": "1社だけなら差し替え可能性は不要", "correct": false, "explanation": "プロバイダー数が1つでも外部I/Oのテスト境界は有効です。" }
+    ],
+    "explanation": "インターフェースは実装数だけでなく、外部I/O、テスト、依存方向を理由に作る場合があります。",
+    "tags": ["interface", "payment", "dependency"]
+  },
+  {
+    "id": "design-006",
+    "module": "design_tradeoff",
+    "skill": "validation_layer",
+    "difficulty": 2,
+    "type": "classification",
+    "domain": "user_registration",
+    "title": "バリデーションの層",
+    "scenario": "ユーザー登録APIを実装します。",
+    "prompt": "各検証の置き場所として自然なものを選んでください。",
+    "categories": [
+      { "id": "handler", "label": "HTTP Handler" },
+      { "id": "value_object", "label": "Value Object" },
+      { "id": "entity", "label": "Entity" },
+      { "id": "application", "label": "Application Service" },
+      { "id": "repository", "label": "Repository" }
+    ],
+    "items": [
+      { "id": "a", "text": "JSONのemailフィールドが文字列であること", "correctCategory": "handler", "explanation": "外部表現の型検査は入出力境界の責務です。" },
+      { "id": "b", "text": "メールアドレスの形式が妥当であること", "correctCategory": "value_object", "explanation": "EmailAddress値の不変条件として表せます。" },
+      { "id": "c", "text": "ユーザー名を変更できる状態であること", "correctCategory": "entity", "explanation": "ユーザー自身の状態に閉じたルールです。" },
+      { "id": "d", "text": "同じメールアドレスが未登録であること", "correctCategory": "application", "explanation": "Repositoryを使った一意性確認をユースケースとして調整します。" },
+      { "id": "e", "text": "ユーザーを保存すること", "correctCategory": "repository", "explanation": "永続化操作です。" }
+    ],
+    "explanation": "入力形式、値の不変条件、エンティティ状態、ユースケース上の一意性を分けて考えます。",
+    "tags": ["validation", "layering", "user"]
+  },
+  {
+    "id": "design-007",
+    "module": "design_tradeoff",
+    "skill": "change_impact_sequence",
+    "difficulty": 2,
+    "type": "ordering",
+    "domain": "generic",
+    "title": "変更影響を比べる順序",
+    "scenario": "二つのコード構造に対し、仕様変更への強さを比較します。",
+    "prompt": "比較の進め方として自然な順序に並べてください。",
+    "steps": [
+      { "id": "change", "text": "追加される仕様変更を具体化する" },
+      { "id": "concept", "text": "変更される概念とルールを特定する" },
+      { "id": "touch", "text": "変更が必要なファイルや層を洗い出す" },
+      { "id": "tests", "text": "壊れやすいテストと追加すべきテストを確認する" },
+      { "id": "tradeoff", "text": "変更範囲と複雑性の増加を比較する" }
+    ],
+    "correctOrder": ["change", "concept", "touch", "tests", "tradeoff"],
+    "explanation": "変更影響はファイル数だけでなく、概念の局所性、テスト容易性、複雑性の増加で判断します。",
+    "tags": ["change_impact", "sequence", "tradeoff"]
+  },
+  {
+    "id": "design-008",
+    "module": "design_tradeoff",
+    "skill": "aggregate_boundary",
+    "difficulty": 2,
+    "type": "single_choice",
+    "domain": "access_request",
+    "title": "一申請で複数対象を扱うか",
+    "scenario": "現在の要件:\n従業員は一つの業務システムについて利用権限を申請できる。\n追加の未確定メモ:\n将来、複数システムをまとめて申請したいかもしれない。",
+    "prompt": "MVPでの判断として最も妥当なものを選んでください。",
+    "options": [
+      { "id": "single_now", "text": "現在は一申請一対象をモデル化し、変更点が局所化する名前にしておく", "correct": true, "explanation": "確定要件を素直に表しつつ、将来変更時に概念名で見直しやすくします。" },
+      { "id": "multi_now", "text": "未確定でも最初からN対Nで作る", "correct": false, "explanation": "現在の不変条件を複雑にし、UIや承認単位も曖昧にします。" },
+      { "id": "ignore", "text": "将来メモがあるので申請機能を実装しない", "correct": false, "explanation": "現在の要件を満たす必要があります。" },
+      { "id": "csv", "text": "systemIdsをCSV文字列で持てば両方対応できる", "correct": false, "explanation": "構造を文字列に逃がすと検証や変更に弱くなります。" }
+    ],
+    "explanation": "将来可能性は確認対象として残し、現在の承認単位を壊さない形で実装します。",
+    "tags": ["overengineering", "aggregate", "access_request"]
+  },
+  {
+    "id": "design-009",
+    "module": "design_tradeoff",
+    "skill": "reason_selection",
+    "difficulty": 2,
+    "type": "multi_select",
+    "domain": "identity",
+    "title": "Value Objectを使う理由",
+    "scenario": "UserIDとOrderIDはいずれも整数です。",
+    "prompt": "UserID型やOrderID型を導入する理由として妥当なものを選んでください。",
+    "options": [
+      { "id": "mixup", "text": "同じ整数でも意味が違い、取り違えをコンパイル時に減らせる", "correct": true, "explanation": "型の主な効果です。" },
+      { "id": "invariant", "text": "正の整数などの不変条件を一箇所に閉じ込められる", "correct": true, "explanation": "値の生成時に検証を集約できます。" },
+      { "id": "always", "text": "すべてのプリミティブは必ずValue Objectにすべきだから", "correct": false, "explanation": "コストに見合う意味差や不変条件があるかで判断します。" },
+      { "id": "db", "text": "DBのJOIN性能が必ず上がるから", "correct": false, "explanation": "型導入とDB性能は直接の理由ではありません。" },
+      { "id": "ubiquitous", "text": "コード上の語彙が業務概念に近づく", "correct": true, "explanation": "読みやすさと設計意図の明確化につながります。" }
+    ],
+    "explanation": "妥当な理由は、意味差、不変条件、語彙の明確化です。万能ルールとして覚えるものではありません。",
+    "tags": ["value_object", "reason", "identity"]
+  },
+  {
+    "id": "design-010",
+    "module": "design_tradeoff",
+    "skill": "repository_responsibility",
+    "difficulty": 2,
+    "type": "single_choice",
+    "domain": "reservation",
+    "title": "Repositoryに置くべきでない処理",
+    "scenario": "ReservationRepositoryに次の処理を置く案があります。",
+    "prompt": "Repositoryの責務として最も不自然なものを選んでください。",
+    "options": [
+      { "id": "find", "text": "会議室IDと期間で予約を検索する", "correct": false, "explanation": "永続化からの取得として自然です。" },
+      { "id": "save", "text": "予約を保存する", "correct": false, "explanation": "Repositoryの基本責務です。" },
+      { "id": "overlap_policy", "text": "重複時にVIPユーザーなら既存予約を取り消す", "correct": true, "explanation": "業務判断をRepositoryへ入れると永続化とドメインルールが混ざります。" },
+      { "id": "exists", "text": "指定期間に予約が存在するか問い合わせる", "correct": false, "explanation": "問い合わせとしては自然です。ただし使う側でルールを表す必要があります。" }
+    ],
+    "explanation": "Repositoryは保存と取得の境界です。業務上の優先ルールはドメイン側で表すほうが変更に強くなります。",
+    "tags": ["repository", "responsibility", "reservation"]
+  },
+  {
+    "id": "design-011",
+    "module": "design_tradeoff",
+    "skill": "dependency_direction",
+    "difficulty": 2,
+    "type": "classification",
+    "domain": "payment",
+    "title": "依存の向き",
+    "scenario": "決済付き注文機能を設計します。",
+    "prompt": "各依存の評価を分類してください。",
+    "categories": [
+      { "id": "good", "label": "自然" },
+      { "id": "risky", "label": "リスクあり" },
+      { "id": "depends", "label": "条件次第" }
+    ],
+    "items": [
+      { "id": "a", "text": "Application ServiceがPaymentGatewayインターフェースに依存する", "correctCategory": "good", "explanation": "ユースケースから外部決済境界へ依存する形は自然です。" },
+      { "id": "b", "text": "Domain Entityが外部決済SDKを直接呼び出す", "correctCategory": "risky", "explanation": "ドメインが外部技術に引きずられ、テストも難しくなります。" },
+      { "id": "c", "text": "HandlerがリクエストDTOをCommandへ変換する", "correctCategory": "good", "explanation": "外部入力をユースケース入力へ変換する責務です。" },
+      { "id": "d", "text": "RepositoryがSQL最適化のため専用クエリを持つ", "correctCategory": "depends", "explanation": "読み取り要件や性能要件次第で妥当ですが、業務ルールを混ぜない注意が必要です。" }
+    ],
+    "explanation": "依存方向は、外部技術を内側へ漏らさないことと、ユースケースのテスト容易性を基準に判断します。",
+    "tags": ["dependency", "payment", "layering"]
+  },
+  {
+    "id": "design-012",
+    "module": "design_tradeoff",
+    "skill": "overengineering_selection",
+    "difficulty": 2,
+    "type": "multi_select",
+    "domain": "report",
+    "title": "今は対応しない判断",
+    "scenario": "MVPではCSVエクスポートだけが必要です。将来、Excel、PDF、S3保存が必要かもしれません。",
+    "prompt": "現時点の判断として妥当なものを選んでください。",
+    "options": [
+      { "id": "csv_simple", "text": "CSV生成は単純に実装する", "correct": true, "explanation": "確定要件を満たす最短の実装は妥当です。" },
+      { "id": "boundary", "text": "エクスポート処理の入口は分けておく", "correct": true, "explanation": "ユースケース境界を分ける程度なら将来変更にも効きます。" },
+      { "id": "all_formats", "text": "未確定の全形式を先に抽象化して実装する", "correct": false, "explanation": "将来要件が未確定な段階では過剰です。" },
+      { "id": "s3_required", "text": "S3保存を前提にドメインモデルへbucket名を入れる", "correct": false, "explanation": "外部保存方式をドメインに混ぜる必要はありません。" }
+    ],
+    "explanation": "境界は作り、未確定の形式や保存先までは実装しない、という中間判断が有効です。",
+    "tags": ["overengineering", "export", "mvp"]
+  },
+  {
+    "id": "design-013",
+    "module": "design_tradeoff",
+    "skill": "domain_service",
+    "difficulty": 2,
+    "type": "single_choice",
+    "domain": "reservation",
+    "title": "Domain Serviceに置く処理",
+    "scenario": "会議室予約では、同じ会議室に時間帯が重なる予約を作れません。判定には既存予約一覧が必要です。",
+    "prompt": "処理の置き場所として最も自然なものを選んでください。",
+    "options": [
+      { "id": "entity_only", "text": "新しいReservationエンティティのメソッドだけで判定する", "correct": false, "explanation": "既存予約一覧が必要なので単体の新規予約だけでは判断できません。" },
+      { "id": "domain_service", "text": "既存予約を受け取る重複判定Domain Serviceに置く", "correct": true, "explanation": "複数エンティティにまたがるドメインルールとして表せます。" },
+      { "id": "handler", "text": "HTTP HandlerでSQL結果を見て判定する", "correct": false, "explanation": "業務ルールが境界層に漏れます。" },
+      { "id": "repository", "text": "Repositoryのsave内で黙って判定する", "correct": false, "explanation": "永続化と業務判断が混ざり、テストしづらくなります。" }
+    ],
+    "explanation": "複数の予約を見て判断するルールは、取得と判定を分けて表すと意図が明確になります。",
+    "tags": ["domain_service", "reservation", "responsibility"]
+  },
+  {
+    "id": "design-014",
+    "module": "design_tradeoff",
+    "skill": "boundary_sequence",
+    "difficulty": 2,
+    "type": "ordering",
+    "domain": "payment",
+    "title": "外部決済連携の実装順",
+    "scenario": "注文確定時に外部決済APIを呼びます。",
+    "prompt": "実装順として自然なものに並べてください。",
+    "steps": [
+      { "id": "usecase", "text": "注文確定ユースケースの流れを定義する" },
+      { "id": "gateway", "text": "決済境界のインターフェースを定義する" },
+      { "id": "adapter", "text": "外部APIアダプターを実装する" },
+      { "id": "error", "text": "失敗時の注文状態と再試行を扱う" },
+      { "id": "handler", "text": "HTTP Handlerからユースケースを呼ぶ" }
+    ],
+    "correctOrder": ["usecase", "gateway", "adapter", "error", "handler"],
+    "explanation": "ユースケースと外部境界を先に定めると、外部APIの詳細が内側へ漏れにくくなります。",
+    "tags": ["payment", "boundary", "sequence"]
+  },
+  {
+    "id": "design-015",
+    "module": "design_tradeoff",
+    "skill": "reason_selection",
+    "difficulty": 2,
+    "type": "multi_select",
+    "domain": "approval",
+    "title": "責務配置の理由",
+    "scenario": "申請の承認可否判定をDomain Serviceへ置く案を検討しています。判定には申請、承認者、組織ルールが必要です。",
+    "prompt": "この案を支持する理由として妥当なものを選んでください。",
+    "options": [
+      { "id": "multi", "text": "複数の概念にまたがる業務ルールである", "correct": true, "explanation": "単一Entityに閉じないためDomain Service候補になります。" },
+      { "id": "test", "text": "外部I/Oなしで判定をテストしやすい", "correct": true, "explanation": "ルールを純粋な判定として切り出せます。" },
+      { "id": "handler_easy", "text": "HandlerからDBを直接読めるため", "correct": false, "explanation": "Handlerへ業務ルールを寄せる理由にはなりません。" },
+      { "id": "name", "text": "Serviceという名前がDDDらしいため", "correct": false, "explanation": "パターン名ではなく、責務と依存で判断します。" },
+      { "id": "policy", "text": "組織ルールの変更影響を局所化できる", "correct": true, "explanation": "判定ルールの変更箇所を集約できます。" }
+    ],
+    "explanation": "設計案の理由は、責務の自然さ、テスト容易性、変更局所性で説明します。",
+    "tags": ["reason", "domain_service", "approval"]
+  },
+  {
+    "id": "design-016",
+    "module": "design_tradeoff",
+    "skill": "side_effects",
+    "difficulty": 2,
+    "type": "classification",
+    "domain": "subscription",
+    "title": "副作用と時刻の置き場所",
+    "scenario": "サブスクリプション更新処理を設計します。",
+    "prompt": "各処理の置き場所として自然なものを選んでください。",
+    "categories": [
+      { "id": "domain", "label": "Domain" },
+      { "id": "application", "label": "Application Service" },
+      { "id": "adapter", "label": "Adapter" },
+      { "id": "infrastructure", "label": "Infrastructure" }
+    ],
+    "items": [
+      { "id": "a", "text": "更新日を過ぎているか判定するための基準時刻を受け取る", "correctCategory": "application", "explanation": "現在時刻の取得を外から渡すとドメイン判定が安定します。" },
+      { "id": "b", "text": "契約が更新可能な状態か判定する", "correctCategory": "domain", "explanation": "契約自身の業務ルールです。" },
+      { "id": "c", "text": "決済APIを呼ぶ", "correctCategory": "adapter", "explanation": "外部サービス呼び出しです。" },
+      { "id": "d", "text": "トランザクションを開始する", "correctCategory": "infrastructure", "explanation": "DBなど技術基盤の責務です。" }
+    ],
+    "explanation": "時刻取得や外部I/Oをドメインから遠ざけると、ルールを安定してテストできます。",
+    "tags": ["time", "side_effect", "layering"]
+  },
+  {
+    "id": "design-017",
+    "module": "design_tradeoff",
+    "skill": "future_change",
+    "difficulty": 2,
+    "type": "single_choice",
+    "domain": "inventory",
+    "title": "倉庫別在庫への備え",
+    "scenario": "現在は商品ごとの総在庫だけを表示する。将来、倉庫別在庫が必要になる可能性があるが未確定。",
+    "prompt": "現時点の実装方針として妥当なものを選んでください。",
+    "options": [
+      { "id": "simple", "text": "総在庫モデルを素直に作り、在庫取得の境界名を具体的に保つ", "correct": true, "explanation": "現在要件を満たしつつ、将来見直す場所を分かりやすくできます。" },
+      { "id": "warehouse_now", "text": "未確定でもWarehouseとN対Nを必ず入れる", "correct": false, "explanation": "現在使わない概念が制約とUIを複雑にします。" },
+      { "id": "json", "text": "将来に備えて在庫詳細をJSON文字列に詰める", "correct": false, "explanation": "検証や問い合わせが弱くなり、将来の移行も楽とは限りません。" },
+      { "id": "block", "text": "将来要件が固まるまで総在庫表示を作らない", "correct": false, "explanation": "現在の要件を止める必要はありません。" }
+    ],
+    "explanation": "将来変更を見越すなら、未使用モデルを増やすより変更箇所が分かる名前と境界を保ちます。",
+    "tags": ["future_change", "inventory", "overengineering"]
+  },
+  {
+    "id": "design-018",
+    "module": "design_tradeoff",
+    "skill": "change_impact",
+    "difficulty": 2,
+    "type": "multi_select",
+    "domain": "subscription",
+    "title": "変更影響が小さい構造",
+    "scenario": "仕様変更:\nプラン変更予約を複数持てるようにし、最新予約だけでなく履歴も表示する。\n案A: Subscription.statusにplan_change_reservedを入れ、reservedPlanIdを1つ持つ。\n案B: SubscriptionとPlanChangeReservationを分け、予約を履歴として持つ。",
+    "prompt": "案Bが有利な理由として妥当なものを選んでください。",
+    "options": [
+      { "id": "history", "text": "予約履歴を自然に表せる", "correct": true, "explanation": "複数予約と履歴表示の要件に合います。" },
+      { "id": "axis", "text": "契約状態と変更予約の状態を分けられる", "correct": true, "explanation": "状態軸の混同を避けられます。" },
+      { "id": "always_more_tables", "text": "テーブル数が多いほど常に良い", "correct": false, "explanation": "分割理由は概念と変更要件であり、数ではありません。" },
+      { "id": "no_tests", "text": "テストを書かなくてよくなる", "correct": false, "explanation": "モデル分割してもテストは必要です。" },
+      { "id": "local", "text": "予約関連の変更を予約モデル周辺に局所化しやすい", "correct": true, "explanation": "変更影響の局所化が期待できます。" }
+    ],
+    "explanation": "変更影響の比較では、履歴、状態軸、変更局所性のような具体的な根拠を見ます。",
+    "tags": ["change_impact", "subscription", "model_comparison"]
+  },
+  {
+    "id": "design-019",
+    "module": "design_tradeoff",
+    "skill": "structured_tradeoff",
+    "difficulty": 3,
+    "type": "structured_text",
+    "domain": "notification",
+    "title": "通知設計のトレードオフ",
+    "scenario": "MVPではメール通知のみ必須。将来SlackやWebhookが必要になる可能性はあるが未確定。通知失敗時は画面に警告を出したい。",
+    "prompt": "採用案と理由、見送る設計を書いてください。",
+    "fields": [
+      { "id": "proposal", "label": "採用する設計案" },
+      { "id": "reason", "label": "理由" },
+      { "id": "defer", "label": "今は見送るもの" }
+    ],
+    "rubric": [
+      { "criterion": "通知境界を設けつつメール実装を単純にしている", "maxScore": 2 },
+      { "criterion": "外部I/Oのテスト容易性に触れている", "maxScore": 1 },
+      { "criterion": "未確定チャネルの汎用Plugin化を見送っている", "maxScore": 2 }
+    ],
+    "modelAnswer": "採用案: Application層はNotificationSenderのような小さな境界に依存し、MVPではEmailNotificationSenderだけを実装する。通知失敗はユースケース結果として画面へ返す。\n理由: 外部I/Oを差し替えてテストでき、現在要件の実装は単純に保てる。\n見送るもの: Slack/Webhookの実装、Plugin基盤、複雑なルーティング設定。",
+    "commonMisses": ["将来チャネルを理由に大きな抽象化を先に作る", "HandlerからメールSDKを直接呼ぶ", "通知失敗を例外ログだけにして画面要件を落とす"],
+    "explanation": "境界を作ることと、未確定機能を実装することを分けて判断します。",
+    "tags": ["structured", "tradeoff", "notification"]
+  },
+  {
+    "id": "design-020",
+    "module": "design_tradeoff",
+    "skill": "structured_responsibility",
+    "difficulty": 3,
+    "type": "structured_text",
+    "domain": "reservation",
+    "title": "予約作成の責務分離",
+    "scenario": "仕様:\n同じ会議室の重複予約は禁止。予約作成後、予約者へメール通知する。入力はHTTP JSONで受け取る。",
+    "prompt": "主な責務を層ごとに書いてください。",
+    "fields": [
+      { "id": "boundary", "label": "HTTP境界" },
+      { "id": "domain", "label": "ドメイン" },
+      { "id": "application", "label": "ユースケース/外部連携" }
+    ],
+    "rubric": [
+      { "criterion": "JSON変換と入力形式検査をHTTP境界に置いている", "maxScore": 1 },
+      { "criterion": "重複判定をドメインルールとして扱っている", "maxScore": 2 },
+      { "criterion": "保存と通知の流れをApplication層で調整している", "maxScore": 2 }
+    ],
+    "modelAnswer": "HTTP境界: JSONをCommandへ変換し、型や必須項目の検査を行う。\nドメイン: Reservationの時間帯不変条件、同じ会議室での重複禁止を表す。既存予約との判定はDomain Service候補。\nユースケース/外部連携: Repositoryから既存予約を取得し、重複判定、保存、通知送信を順に調整する。メール送信はアダプターへ委譲する。",
+    "commonMisses": ["重複判定をSQLだけに閉じ込めて業務ルールが見えなくなる", "メール送信をEntityから直接呼ぶ", "HTTP DTOをドメインモデルとして使い回す"],
+    "explanation": "入力境界、ドメインルール、永続化と通知の調整を分けると、変更とテストの単位が明確になります。",
+    "tags": ["structured", "responsibility", "reservation"]
+  }
+]
