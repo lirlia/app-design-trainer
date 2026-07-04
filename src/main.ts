@@ -46,7 +46,7 @@ void boot();
 
 async function boot(): Promise<void> {
   try {
-    const response = await fetch("/questions.json");
+    const response = await fetch(`${import.meta.env.BASE_URL}questions.json`);
     const raw = (await response.json()) as unknown;
     if (!Array.isArray(raw)) {
       throw new Error("questions.json は配列である必要があります。");
